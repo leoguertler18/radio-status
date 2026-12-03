@@ -25,23 +25,8 @@ html, body {
 }
 
 /* IMAGE */
-.radio-image {
-  position: relative;
-  width: 100%;
-  aspect-ratio: 3312 / 817;
-  border-radius: 50px;
-  overflow: visible;
-}
 
-.radio-image img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  border-radius: 50px;
-}
-
-/* OFFLINE GLOW */
+/* IMAGE GLOW */
 .radio-image.offline {
   box-shadow:
     0 0 5px rgba(255, 35, 35, 0.7),
@@ -49,26 +34,45 @@ html, body {
     0 0 30px rgba(255, 35, 35, 0.3);
 }
 
-/* LIVE GLOW */
 .radio-image.live {
-  animation: greenGlow 5s ease-in-out infinite;
+  animation: cyanGlow 5s ease-in-out infinite;
 }
 
-@keyframes greenGlow {
+@keyframes cyanGlow {
   0%, 100% {
     box-shadow:
-      0 0 5px rgba(0, 255, 85, 0.5),
-      0 0 15px rgba(0, 255, 85, 0.3),
-      0 0 25px rgba(0, 255, 85, 0.2);
+      0 0 5px rgba(0, 220, 255, 0.5),
+      0 0 15px rgba(0, 220, 255, 0.3),
+      0 0 25px rgba(0, 220, 255, 0.2);
   }
-
   50% {
     box-shadow:
-      0 0 10px rgba(0, 255, 85, 0.9),
-      0 0 25px rgba(0, 255, 85, 0.7),
-      0 0 45px rgba(0, 255, 85, 0.5);
+      0 0 10px rgba(0, 220, 255, 0.9),
+      0 0 25px rgba(0, 220, 255, 0.7),
+      0 0 45px rgba(0, 220, 255, 0.5);
   }
 }
+
+/* LIVE INDICATOR */
+.live-indicator {
+  color: #ff2323;
+}
+
+.live-indicator .dot {
+  background: #ff2323;
+  box-shadow: 0 0 8px #ff2323;
+}
+
+/* INDICATOR WHEN LIVE */
+.widget-stage.live .live-indicator {
+  color: #00ff55;
+}
+
+.widget-stage.live .live-indicator .dot {
+  background: #00ff55;
+  box-shadow: 0 0 8px #00ff55;
+}
+
 
 /* LIVE INDICATOR POSITION */
 .live-indicator {
