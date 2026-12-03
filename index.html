@@ -6,108 +6,58 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 
 <style>
-  * {
-    box-sizing: border-box;
-  }
+* {
+  box-sizing: border-box;
+}
 
-  body {
-    margin: 0;
-    padding: 12px;
-    background: transparent;
-    font-family: Arial, sans-serif;
-  }
+html, body {
+  margin: 0;
+  padding: 0;
+  background: transparent;
+}
 
-  .radio-image {
-    width: 100%;
-    aspect-ratio: 3312 / 817;
-    position: relative;
-    border-radius: 50px;
-    overflow: hidden;
-    transition: box-shadow 0.5s ease;
-  }
+.radio-image {
+  width: 100%;
+  aspect-ratio: 3312 / 817;
+  border-radius: 50px;
+  overflow: visible;
+  transition: box-shadow 0.5s ease;
+}
 
-  .radio-image img {
-    width: 100%;
-    height: 100%;
-    display: block;
-    object-fit: cover;
-    object-position: center;
-    border-radius: 50px;
-  }
+.radio-image img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: 3312 / 817;
+  object-fit: cover;
+  border-radius: 50px;
+}
 
-  /* OFF AIR: static red glow */
-  .radio-image.offline {
+.radio-image.offline {
+  box-shadow:
+    0 0 5px rgba(255, 35, 35, 0.7),
+    0 0 15px rgba(255, 35, 35, 0.5),
+    0 0 30px rgba(255, 35, 35, 0.3);
+}
+
+.radio-image.live {
+  animation: cyanGlow 5s ease-in-out infinite;
+}
+
+@keyframes cyanGlow {
+  0%, 100% {
     box-shadow:
-      0 0 5px rgba(255, 35, 35, 0.7),
-      0 0 15px rgba(255, 35, 35, 0.5),
-      0 0 30px rgba(255, 35, 35, 0.3);
+      0 0 5px rgba(0, 220, 255, 0.5),
+      0 0 15px rgba(0, 220, 255, 0.3),
+      0 0 25px rgba(0, 220, 255, 0.2);
   }
-
-  /* LIVE: pulsing cyan glow */
-  .radio-image.live {
-    animation: cyanGlow 5s ease-in-out infinite;
+  50% {
+    box-shadow:
+      0 0 10px rgba(0, 220, 255, 0.9),
+      0 0 25px rgba(0, 220, 255, 0.7),
+      0 0 45px rgba(0, 220, 255, 0.5);
   }
-
-  @keyframes cyanGlow {
-    0%, 100% {
-      box-shadow:
-        0 0 5px rgba(0, 220, 255, 0.5),
-        0 0 15px rgba(0, 220, 255, 0.3),
-        0 0 25px rgba(0, 220, 255, 0.2);
-    }
-
-    50% {
-      box-shadow:
-        0 0 10px rgba(0, 220, 255, 0.9),
-        0 0 25px rgba(0, 220, 255, 0.7),
-        0 0 45px rgba(0, 220, 255, 0.5);
-    }
-  }
-
-  .status {
-    margin-top: 12px;
-    display: inline-flex;
-    align-items: center;
-    gap: 7px;
-    padding: 6px 10px;
-    border-radius: 30px;
-    font-size: 10px;
-    font-weight: 700;
-    letter-spacing: 1px;
-  }
-
-  .dot {
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-  }
-
-  .status.live {
-    background: rgba(0, 220, 255, 0.12);
-    color: #00dcff;
-  }
-
-  .status.live .dot {
-    background: #00dcff;
-  }
-
-  .status.offline {
-    background: rgba(255, 55, 55, 0.12);
-    color: #ff5555;
-  }
-
-  .status.offline .dot {
-    background: #ff4545;
-  }
-
-  .status.unknown {
-    background: rgba(150, 150, 150, 0.12);
-    color: #999;
-  }
-
-  .status.unknown .dot {
-    background: #999;
-  }
+}
 </style>
 </head>
 
@@ -119,29 +69,21 @@
     alt="LeoCast FM">
 </div>
 
-<div id="radio-status" class="status unknown">
-  <span class="dot"></span>
-  <span id="status-text">CHECKING</span>
-</div>
-
 <script>
 const statusUrl =
   "https://sapircast.caster.fm:10411/admin/publicstats.json";
 
+const image = document.getElementById("radio-image");
+
 async function updateStatus() {
-  const image = document.getElementById("radio-image");
-  const indicator = document.getElementById("radio-status");
-  const text = document.getElementById("status-text");
-
   try {
-    const response = await fetch(statusUrl, {
-      cache: "no-store"
-    });
+    const response = await fetch(statusUrl, { cache: "no-store" });
 
-    if (!response.ok) throw new Error("Request failed");
+    if (!response.ok) {
+      throw new Error("Status request failed");
+    }
 
     const data = await response.json();
-
     const stats = data.find(item => item && item.source);
     const source = stats?.source;
     const isLive = !!(source && source["/EedtE"]);
@@ -149,13 +91,8 @@ async function updateStatus() {
     image.classList.toggle("live", isLive);
     image.classList.toggle("offline", !isLive);
 
-    indicator.className = "status " + (isLive ? "live" : "offline");
-    text.textContent = isLive ? "LIVE" : "OFF AIR";
-
   } catch (error) {
     image.classList.remove("live", "offline");
-    indicator.className = "status unknown";
-    text.textContent = "STATUS UNKNOWN";
   }
 }
 
