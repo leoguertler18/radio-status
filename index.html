@@ -1,0 +1,109 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  * {
+    box-sizing: border-box;
+  }
+
+  body {
+    margin: 0;
+    background: transparent;
+    font-family: Arial, sans-serif;
+  }
+
+  #radio-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 6px 10px;
+    border-radius: 30px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    line-height: 1;
+    transition: all 0.3s ease;
+  }
+
+  .dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .offline {
+    background: rgba(255, 55, 55, 0.12);
+    color: #ff5555;
+  }
+
+  .offline .dot {
+    background: #ff4545;
+  }
+
+  .live {
+    background: rgba(40, 220, 120, 0.12);
+    color: #39df82;
+  }
+
+  .live .dot {
+    background: #39df82;
+    box-shadow: 0 0 7px rgba(57, 223, 130, 0.7);
+  }
+
+  .unknown {
+    background: rgba(150, 150, 150, 0.12);
+    color: #999;
+  }
+
+  .unknown .dot {
+    background: #999;
+  }
+</style>
+</head>
+<body>
+
+<div id="radio-status" class="unknown">
+  <span class="dot"></span>
+  <span id="status-text">CHECKING</span>
+</div>
+
+<script>
+const statusUrl =
+  "https://sapircast.caster.fm:10411/admin/publicstats.json";
+
+async function updateStatus() {
+  const indicator = document.getElementById("radio-status");
+  const text = document.getElementById("status-text");
+
+  try {
+    const response = await fetch(statusUrl, {
+      cache: "no-store"
+    });
+
+    if (!response.ok) throw new Error("Request failed");
+
+    const data = await response.json();
+
+    const iceStats = data.find(item => item.name === "icestats");
+    const source = iceStats?.source;
+    const isLive = !!(source && source["/EedtE"]);
+
+    indicator.className = isLive ? "live" : "offline";
+    text.textContent = isLive ? "LIVE" : "OFF AIR";
+
+  } catch (error) {
+    indicator.className = "unknown";
+    text.textContent = "STATUS UNKNOWN";
+  }
+}
+
+updateStatus();
+setInterval(updateStatus, 10000);
+</script>
+
+</body>
+</html>
