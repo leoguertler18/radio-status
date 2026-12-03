@@ -88,8 +88,8 @@ async function updateStatus() {
 
     const data = await response.json();
 
-    const iceStats = data.find(item => item.name === "icestats");
-    const source = iceStats?.source;
+    const stats = data.find(item => item.source);
+    const source = stats?.source;
     const isLive = !!(source && source["/EedtE"]);
 
     indicator.className = isLive ? "live" : "offline";
