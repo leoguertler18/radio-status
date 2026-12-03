@@ -16,23 +16,32 @@ html, body {
   background: transparent;
 }
 
+/* WIDGET AREA */
+.widget-stage {
+  position: relative;
+  width: 100%;
+  padding: 50px;
+  overflow: visible;
+}
+
+/* IMAGE */
 .radio-image {
+  position: relative;
   width: 100%;
   aspect-ratio: 3312 / 817;
   border-radius: 50px;
   overflow: visible;
-  transition: box-shadow 0.5s ease;
 }
 
 .radio-image img {
   display: block;
   width: 100%;
   height: 100%;
-  aspect-ratio: 3312 / 817;
   object-fit: cover;
   border-radius: 50px;
 }
 
+/* OFFLINE GLOW */
 .radio-image.offline {
   box-shadow:
     0 0 5px rgba(255, 35, 35, 0.7),
@@ -40,33 +49,85 @@ html, body {
     0 0 30px rgba(255, 35, 35, 0.3);
 }
 
+/* LIVE GLOW */
 .radio-image.live {
-  animation: cyanGlow 5s ease-in-out infinite;
+  animation: greenGlow 5s ease-in-out infinite;
 }
 
-@keyframes cyanGlow {
+@keyframes greenGlow {
   0%, 100% {
     box-shadow:
-      0 0 5px rgba(0, 220, 255, 0.5),
-      0 0 15px rgba(0, 220, 255, 0.3),
-      0 0 25px rgba(0, 220, 255, 0.2);
+      0 0 5px rgba(0, 255, 85, 0.5),
+      0 0 15px rgba(0, 255, 85, 0.3),
+      0 0 25px rgba(0, 255, 85, 0.2);
   }
+
   50% {
     box-shadow:
-      0 0 10px rgba(0, 220, 255, 0.9),
-      0 0 25px rgba(0, 220, 255, 0.7),
-      0 0 45px rgba(0, 220, 255, 0.5);
+      0 0 10px rgba(0, 255, 85, 0.9),
+      0 0 25px rgba(0, 255, 85, 0.7),
+      0 0 45px rgba(0, 255, 85, 0.5);
   }
 }
+
+/* LIVE INDICATOR POSITION */
+.live-indicator {
+  position: absolute;
+
+  /* ADJUST THESE VALUES */
+  top: 12px;
+  left: 12px;
+
+  z-index: 10;
+
+  display: none;
+  align-items: center;
+  gap: 8px;
+
+  padding: 8px 13px;
+  border-radius: 30px;
+
+  background: rgba(0, 0, 0, 0.75);
+  color: #00ff55;
+
+  font-family: Arial, sans-serif;
+  font-size: 13px;
+  font-weight: bold;
+  letter-spacing: 1px;
+}
+
+/* GREEN DOT */
+.live-indicator .dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #00ff55;
+  box-shadow: 0 0 8px #00ff55;
+}
+
+/* SHOW INDICATOR WHEN LIVE */
+.widget-stage.live .live-indicator {
+  display: flex;
+}
+
 </style>
 </head>
 
 <body>
 
-<div id="radio-image" class="radio-image offline">
-  <img
-    src="https://images.squarespace-cdn.com/content/v1/6a78ef083bb37c64d3d92701/9e7102ea-8a3a-4254-b547-c6bf37ce874f/retro-neon-synthwave-sunset-view-4k-fe.jpg?format=2500w"
-    alt="LeoCast FM">
+<div id="widget-stage" class="widget-stage">
+
+  <div id="radio-image" class="radio-image offline">
+    <img
+      src="https://images.squarespace-cdn.com/content/v1/6a78ef083bb37c64d3d92701/9e7102ea-8a3a-4254-b547-c6bf37ce874f/retro-neon-synthwave-sunset-view-4k-fe.jpg?format=2500w"
+      alt="LeoCast FM">
+  </div>
+
+  <div class="live-indicator">
+    <span class="dot"></span>
+    LIVE
+  </div>
+
 </div>
 
 <script>
@@ -74,10 +135,13 @@ const statusUrl =
   "https://sapircast.caster.fm:10411/admin/publicstats.json";
 
 const image = document.getElementById("radio-image");
+const stage = document.getElementById("widget-stage");
 
 async function updateStatus() {
   try {
-    const response = await fetch(statusUrl, { cache: "no-store" });
+    const response = await fetch(statusUrl, {
+      cache: "no-store"
+    });
 
     if (!response.ok) {
       throw new Error("Status request failed");
@@ -91,8 +155,11 @@ async function updateStatus() {
     image.classList.toggle("live", isLive);
     image.classList.toggle("offline", !isLive);
 
+    stage.classList.toggle("live", isLive);
+
   } catch (error) {
     image.classList.remove("live", "offline");
+    stage.classList.remove("live");
   }
 }
 
